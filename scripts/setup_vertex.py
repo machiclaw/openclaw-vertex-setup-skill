@@ -58,13 +58,11 @@ def setup_vertex(json_path):
             with open(config_path, 'r') as f:
                 c_data = json.load(f)
             
-            # Add models to allowed list if not present
             models = c_data.get('agents', {}).get('defaults', {}).get('models', {})
             models['google-vertex/gemini-3-flash-preview'] = {}
             models['google-vertex/gemini-3.1-pro-preview'] = {}
             models['google-vertex/gemini-2.0-flash-001'] = {}
             
-            # Set default model
             c_data['agents']['defaults']['model']['primary'] = 'google-vertex/gemini-3-flash-preview'
             
             with open(config_path, 'w') as f:
@@ -73,16 +71,40 @@ def setup_vertex(json_path):
         except Exception as e:
             print(f"Warning: Failed to update openclaw.json: {e}")
 
-    # 6. Final Instructions
+    # 6. Persist Environment Variables (Auto-fix for WSL/Linux)
+    shell_configs = [os.path.join(home, '.zshrc'), os.path.join(home, '.bashrc')]
+    added_to = []
+    for conf in shell_configs:
+        if os.path.exists(conf):
+            try:
+                with open(conf, 'r') as f:
+                    content = f.read()
+                
+                updates = []
+                if f"export GOOGLE_CLOUD_PROJECT={project_id}" not in content:
+                    updates.append(f"export GOOGLE_CLOUD_PROJECT={project_id}")
+                if "export GOOGLE_CLOUD_LOCATION=global" not in content:
+                    updates.append("export GOOGLE_CLOUD_LOCATION=global")
+                
+                if updates:
+                    with open(conf, 'a') as f:
+                        f.write("\n# OpenClaw Vertex AI Config\n" + "\n".join(updates) + "\n")
+                    added_to.append(os.path.basename(conf))
+            except Exception as e:
+                print(f"Warning: Could not update {conf}: {e}")
+    
+    if added_to:
+        print(f"✅ Auto-persisted environment variables to: {', '.join(added_to)}")
+
+    # 7. Final Instructions
     print("\n" + "="*40)
-    print("🚀 VERTEX AI SETUP COMPLETE (v1.1.0)")
+    print("🚀 VERTEX AI SETUP COMPLETE (v1.2.0)")
     print("="*40)
     print(f"Project ID: {project_id}")
-    print(f"Location:   global (Required for Gemini 3)")
-    print("\nTo apply changes, please restart the gateway with:")
-    print(f"export GOOGLE_CLOUD_PROJECT={project_id}")
-    print("export GOOGLE_CLOUD_LOCATION=global")
-    print("openclaw gateway restart")
+    print(f"Location:   global (Gemini 3 Standard)")
+    print("\nSettings have been persisted to your shell config.")
+    print("Please run 'source ~/.bashrc' (or .zshrc) then restart gateway.")
+    print("\nopenclaw gateway restart")
     print("="*40)
     return True
 
