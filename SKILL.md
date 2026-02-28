@@ -28,7 +28,7 @@ After the script finishes, inform the user to restart the Gateway with the requi
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=<project_id>
-export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_CLOUD_LOCATION=global
 openclaw gateway restart
 ```
 

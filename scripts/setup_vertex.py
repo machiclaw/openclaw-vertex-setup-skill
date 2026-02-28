@@ -75,13 +75,13 @@ def setup_vertex(json_path):
 
     # 6. Final Instructions
     print("\n" + "="*40)
-    print("🚀 VERTEX AI SETUP COMPLETE")
+    print("🚀 VERTEX AI SETUP COMPLETE (v1.1.0)")
     print("="*40)
     print(f"Project ID: {project_id}")
-    print(f"Location:   us-central1 (Default)")
+    print(f"Location:   global (Required for Gemini 3)")
     print("\nTo apply changes, please restart the gateway with:")
     print(f"export GOOGLE_CLOUD_PROJECT={project_id}")
-    print("export GOOGLE_CLOUD_LOCATION=us-central1")
+    print("export GOOGLE_CLOUD_LOCATION=global")
     print("openclaw gateway restart")
     print("="*40)
     return True
